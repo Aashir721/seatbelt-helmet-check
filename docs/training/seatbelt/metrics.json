@@ -1,0 +1,53 @@
+{
+  "base_model": "yolo11s.pt",
+  "all_test_images": {
+    "seatbelt": {
+      "boxes": 963,
+      "precision": 0.787,
+      "recall": 0.945,
+      "mAP50": 0.904,
+      "mAP50_95": 0.593
+    },
+    "no_seatbelt": {
+      "boxes": 422,
+      "precision": 0.736,
+      "recall": 0.633,
+      "mAP50": 0.661,
+      "mAP50_95": 0.367
+    }
+  },
+  "per_dataset": {
+    "harshal0704/seatbelt-detection4yolov11": {
+      "seatbelt": {
+        "boxes": 934,
+        "precision": 0.796,
+        "recall": 0.951,
+        "mAP50": 0.91,
+        "mAP50_95": 0.597
+      },
+      "no_seatbelt": {
+        "boxes": 394,
+        "precision": 0.758,
+        "recall": 0.637,
+        "mAP50": 0.663,
+        "mAP50_95": 0.371
+      }
+    },
+    "uzairahmad1434/seatbelt-detection": {
+      "seatbelt": {
+        "boxes": 29,
+        "precision": 0.5,
+        "recall": 0.793,
+        "mAP50": 0.733,
+        "mAP50_95": 0.449
+      },
+      "no_seatbelt": {
+        "boxes": 28,
+        "precision": 0.557,
+        "recall": 0.807,
+        "mAP50": 0.618,
+        "mAP50_95": 0.303
+      }
+    }
+  }
+}

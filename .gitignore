@@ -1,0 +1,44 @@
+# Python and tools
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.pytest_tmp/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+
+# Secrets and settings of one PC
+.env
+.env.*
+!.env.example
+start_local.ps1
+*.local.md
+
+# Cases, evidence pictures, uploads and exports: real people and number plates
+output/
+uploads_tmp/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+violations*.csv
+violations_report.json
+
+# Model weights, datasets, training runs and local copies
+*.pt
+*.onnx
+*.torchscript
+*.engine
+*.tflite
+*_openvino_model/
+*.part
+datasets/
+runs/
+backups/

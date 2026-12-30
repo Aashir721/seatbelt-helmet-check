@@ -1,0 +1,42 @@
+# First time, from this folder:
+#   docker compose -f docker/compose.yaml build
+#   docker compose -f docker/compose.yaml run --rm download-models     (the weights, into ./models)
+#   docker compose -f docker/compose.yaml up -d                        then open http://localhost:8000
+#
+# On Linux, let the download write into your own folder:
+#   docker compose -f docker/compose.yaml run --rm --user "$(id -u):$(id -g)" download-models
+#
+# Cases, evidence images and the EasyOCR/Ultralytics caches are in the "data"
+# volume and survive restarts. "docker compose -f docker/compose.yaml down -v" DELETES them.
+# The first plate read needs the internet: EasyOCR downloads its own models.
+
+name: seatbelt
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: seatbelt-violation:local
+    ports:
+      - "127.0.0.1:8000:8000"  # this PC only; the app has no login
+    volumes:
+      - ../models:/app/models:ro
+      - data:/data
+    # Not for ever: without weights the app stops, see "docker compose -f docker/compose.yaml logs app"
+    restart: on-failure:3
+
+  # One-off command, not started by "up"
+  download-models:
+    image: seatbelt-violation:local
+    pull_policy: never  # the image is the one built above
+    profiles: [tools]
+    working_dir: /app
+    command: ["python", "scripts/download_models.py"]
+    volumes:
+      - ../models:/app/models
+    healthcheck:
+      disable: true
+
+volumes:
+  data:

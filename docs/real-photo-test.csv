@@ -1,0 +1,37 @@
+kind,file,motorcycle or time,seen by eye,answer of the app,judged
+photo,bike01,1,all helmets,not sure,to a person
+photo,bike02,1,all helmets,helmet found,right
+photo,bike03,1,helmet missing,helmet may be missing,right
+photo,bike03,3,helmet missing,not sure,to a person
+photo,bike03,6,all helmets,not sure,to a person
+photo,bike04,1,all helmets,helmet may be missing,wrong
+photo,bike04,3,all helmets,helmet may be missing,wrong
+photo,bike06,-,all helmets,motorcycle not found,wrong
+photo,bike07,1,helmet missing,helmet may be missing,right
+photo,bike07,2,all helmets,helmet may be missing,wrong
+photo,bike07,3,helmet missing,helmet may be missing,right
+photo,bike08,1,all helmets,not sure,to a person
+photo,bike09,2,all helmets,helmet found,right
+photo,bike10,-,all helmets,motorcycle not found,wrong
+photo,bike10,1,all helmets,helmet found,right
+photo,bike10,2,all helmets,not sure,to a person
+photo,new01,1,all helmets,helmet found,right
+photo,new02,4,helmet missing,helmet may be missing,right
+photo,new02,5,helmet missing,helmet may be missing,right
+photo,new02,8,helmet missing,helmet may be missing,right
+photo,new03,1,helmet missing,helmet may be missing,right
+photo,new03,3,all helmets,not sure,to a person
+photo,new04,1,all helmets,helmet found,right
+photo,new05,1,all helmets,helmet found,right
+photo,new06,1,all helmets,helmet found,right
+photo,new07,1,helmet missing,helmet may be missing,right
+photo,new07,2,all helmets,helmet may be missing,wrong
+photo,new07,3,helmet missing,helmet may be missing,right
+video,street-in-the-rain,0:05,all helmets,helmet found,right
+video,street-in-the-rain,0:07,helmet missing,helmet found,wrong
+video,street-in-the-rain,0:09,all helmets,helmet found,right
+video,street-in-the-rain,0:16,all helmets,helmet found,right
+video,street-in-the-rain,0:23,helmet missing,helmet may be missing,right
+video,street-in-the-rain,0:29,all helmets,helmet found,right
+video,street-in-the-rain,0:35,all helmets,not sure,to a person
+video,street-in-the-rain,0:36,all helmets,helmet found,right

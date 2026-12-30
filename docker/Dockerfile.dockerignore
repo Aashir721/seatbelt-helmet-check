@@ -1,0 +1,19 @@
+# Allow list: only what the Dockerfile copies is sent to Docker. Everything else
+# stays out (.git, .venv, models, output, databases, backups, datasets,
+# notebooks, docs, tests, caches, start_local.ps1, .env files).
+*
+!requirements.txt
+!main.py
+!scripts/download_models.py
+!src/
+!static/
+
+# and never these, even inside the folders above
+**/__pycache__
+**/*.py[cod]
+**/*.pt
+**/*.onnx
+**/*.db*
+**/*.csv
+**/*.jpg
+**/.env*

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seat belt and helmet check</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230B4F9E'/><path d='M9 5l14 22' stroke='%23F2B705' stroke-width='6'/></svg>">
+<link rel="stylesheet" href="/static/style.css?v=15">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to results and cases</a>
+
+<header class="topbar">
+  <h1>Seat belt and helmet check</h1>
+  <div class="top-right">
+    <span id="app-status" role="status">Connecting…</span>
+    <button id="theme-toggle" type="button">Dark theme</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="panel check-panel" aria-labelledby="check-title">
+    <h2 id="check-title">Check a photo or video</h2>
+    <fieldset class="segmented">
+      <legend>What to check</legend>
+      <label><input type="radio" name="check" value="seat_belt" checked><span>Seat belt</span></label>
+      <label><input type="radio" name="check" value="helmet" id="check-helmet"><span>Helmet</span></label>
+      <label><input type="radio" name="check" value="both" id="check-both"><span>Both</span></label>
+    </fieldset>
+    <p class="note" id="check-note" role="status" hidden></p>
+
+    <div class="dropzone" id="dropzone">
+      <button class="btn primary" id="choose-btn" type="button">Choose file</button>
+      <span class="muted">or drop it here</span>
+      <input type="file" id="file-input" accept="image/*,video/*,.mkv,.avi" aria-label="Choose a photo or video" hidden>
+    </div>
+    <p class="muted small">JPG or PNG up to 20 MB. Video up to 2 minutes and 200 MB. “Both” is for video only.</p>
+
+    <div class="chosen" id="chosen" hidden>
+      <span id="chosen-name"></span>
+      <button class="btn small" id="remove-btn" type="button">Remove</button>
+    </div>
+
+    <div id="busy" role="status" hidden>
+      <p id="busy-text"></p>
+      <progress aria-label="Working"></progress>
+    </div>
+    <p class="problem" id="check-error" role="alert" hidden></p>
+
+    <div class="video-progress" id="video-panel" hidden>
+      <p id="video-status" role="status"></p>
+      <progress id="video-progress" max="100" value="0" aria-label="Video progress"></progress>
+      <button class="btn small danger" id="video-cancel" type="button" hidden>Cancel</button>
+      <button class="btn small" id="video-show" type="button" hidden>Show video result</button>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <section class="panel" id="result" aria-labelledby="result-title" hidden>
+      <h2 id="result-title">Result</h2>
+
+      <div id="photo-result" hidden>
+        <div class="verdict" id="verdict">
+          <strong id="verdict-title"></strong>
+          <span id="verdict-text"></span>
+        </div>
+        <p class="note" id="result-warning" hidden></p>
+        <p class="note" id="moto-note" hidden></p>
+        <button class="shot result-shot" id="result-shot" type="button" data-zoom aria-label="Enlarge the picture">
+          <img id="result-img" alt="">
+          <span class="photo-marks" id="result-marks" aria-hidden="true" hidden></span>
+        </button>
+        <div class="result-facts">
+          <div id="result-plate" hidden></div>
+          <button class="btn small" id="copy-plate" type="button" hidden>Copy plate</button>
+          <span id="result-saved"></span>
+          <button class="btn small" id="result-review" type="button" hidden>Review this case</button>
+        </div>
+        <p class="muted" id="moto-found" hidden>Found means the app saw one. It can be wrong.</p>
+        <ul class="vehicle-grid" id="moto-grid" aria-label="Result for each vehicle"></ul>
+      </div>
+
+      <div id="video-result" hidden>
+        <p class="muted">Road videos often give “Needs your check”, because seat belts and helmets are hard to see. Please look at each picture. “Belt seen” is often wrong on road cameras. “Helmet found” can be wrong too.</p>
+        <p id="video-total"></p>
+        <ul class="vehicle-grid" id="vehicle-grid" aria-label="Vehicles found in the video"></ul>
+        <button class="btn" id="video-more" type="button" hidden></button>
+      </div>
+    </section>
+
+    <section class="panel desk" id="waiting" aria-labelledby="waiting-title">
+      <h2 id="waiting-title">Waiting for your decision</h2>
+      <p class="note" id="queue-note" hidden></p>
+      <p class="muted" id="desk-empty" tabindex="-1">Loading cases…</p>
+      <button class="btn small" id="desk-refresh" type="button" hidden>Refresh</button>
+      <div id="desk-case" hidden>
+        <div class="desk-nav">
+          <h3 id="case-title" tabindex="-1"></h3>
+          <span id="case-position" aria-live="polite"></span>
+          <button class="btn small" id="prev-btn" type="button" aria-keyshortcuts="ArrowLeft">Previous <kbd aria-hidden="true">←</kbd></button>
+          <button class="btn small" id="next-btn" type="button" aria-keyshortcuts="ArrowRight">Next <kbd aria-hidden="true">→</kbd></button>
+        </div>
+        <div class="case" id="case">
+          <div class="case-picture">
+            <button class="shot" id="case-shot" type="button" data-zoom aria-label="Enlarge the picture">
+              <img id="case-img" alt="">
+            </button>
+            <p class="muted" id="case-nopicture" hidden>No picture is available for this case.</p>
+          </div>
+          <div class="case-facts">
+            <div id="case-plate"></div>
+            <p class="muted small" id="case-conf"></p>
+            <p class="found" id="case-found"></p>
+            <dl>
+              <dt>Check</dt><dd id="case-check"></dd>
+              <dt>From</dt><dd id="case-source"></dd>
+              <dt>When</dt><dd id="case-when"></dd>
+            </dl>
+            <button class="btn primary big" id="confirm-btn" type="button" aria-keyshortcuts="c">Confirm violation <kbd aria-hidden="true">C</kbd></button>
+            <button class="btn big" id="dismiss-btn" type="button" aria-keyshortcuts="d">Dismiss <kbd aria-hidden="true">D</kbd></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="all" aria-labelledby="all-title">
+      <div class="section-head">
+        <h2 id="all-title">All cases</h2>
+        <div class="actions">
+          <button class="btn small" id="refresh-btn" type="button">Refresh</button>
+          <a class="btn small" href="/export" download>Export JSON</a>
+          <a class="btn small" href="/export/csv" download>Export CSV</a>
+          <button class="btn small danger" id="history-clear" type="button">Clear all</button>
+        </div>
+      </div>
+      <p id="summary"></p>
+      <div class="filters">
+        <input type="search" id="history-search" placeholder="Search by plate" aria-label="Search by plate" autocomplete="off">
+        <select id="status-filter" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option value="needs_review">Needs your check</option>
+          <option value="violation">Violation</option>
+          <option value="dismissed">Dismissed</option>
+        </select>
+        <select id="type-filter" aria-label="Filter by type of check">
+          <option value="">All types</option>
+          <option value="seat_belt">Seat belt</option>
+          <option value="helmet">Helmet</option>
+        </select>
+        <span class="muted small" id="history-count"></span>
+      </div>
+      <p class="problem" id="list-error" role="alert" hidden></p>
+      <div class="table-wrap">
+        <table id="history-table">
+          <thead>
+            <tr><th scope="col">Picture</th><th scope="col">Plate</th><th scope="col">What was found</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">Actions</th></tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="history-empty" hidden></p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <span>App running for <span id="uptime">00:00:00</span></span>
+  <span id="privacy">Runs on this computer. Files are not sent anywhere.</span>
+</footer>
+
+<p class="sr-only" id="announce" role="status"></p>
+<div class="toast" id="toast" hidden>
+  <span id="toast-text"></span>
+  <button id="toast-undo" type="button" hidden>Undo</button>
+</div>
+
+<dialog id="lightbox" aria-label="Enlarged picture">
+  <img id="lb-img" alt="">
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
+<dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+  <h2 id="ask-title"></h2>
+  <p id="ask-text"></p>
+  <form method="dialog" class="actions">
+    <button class="btn" value="cancel" autofocus>Cancel</button>
+    <button class="btn danger" id="ask-ok" value="ok"></button>
+  </form>
+</dialog>
+
+<script src="/static/app.js?v=17"></script>
+</body>
+</html>

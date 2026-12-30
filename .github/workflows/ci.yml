@@ -1,0 +1,105 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No secrets, no weights and no uploaded artifacts.
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: System libraries for OpenCV
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0
+      - name: Install CPU-only torch (the pinned versions)
+        run: |
+          grep -E '^torch(vision)?==' requirements.txt > "$RUNNER_TEMP/torch.txt"
+          python -m pip install -r "$RUNNER_TEMP/torch.txt" --index-url https://download.pytorch.org/whl/cpu
+      - name: Install the other requirements
+        run: python -m pip install -r requirements-dev.txt
+      - name: Ruff
+        run: ruff check .
+      - name: Web console script
+        run: |
+          node --check static/app.js
+          node tests/ui_behaviour.js
+      - name: Unit tests (fake models, no weights)
+        run: python -m pytest -rs
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Plant stand-in private files that must not reach the image
+        run: |
+          mkdir -p models output backups datasets
+          touch models/decoy.pt output/decoy.jpg violations.db backups/decoy.db datasets/decoy.jpg .env
+          # Inside the folders that are copied, so only .dockerignore keeps these out
+          for folder in src static; do
+            touch $folder/decoy.pt $folder/decoy.onnx $folder/decoy.db $folder/decoy.jpg $folder/decoy.csv $folder/.env
+          done
+      - name: Check compose.yaml
+        run: docker compose -f docker/compose.yaml config --quiet
+      - name: Build the image
+        run: docker compose -f docker/compose.yaml build app
+      - name: Image contents, user and libraries
+        run: |
+          docker run --rm seatbelt-violation:local sh -euc '
+            test "$(id -u)" != 0
+            found=$(find /app /data -name "decoy*" -o -name "*.pt" -o -name "*.db" -o -name "*.jpg" -o -name ".env*")
+            if [ -n "$found" ]; then echo "in the image: $found"; exit 1; fi
+            for name in tests notebooks docs .git .venv backups datasets output; do
+              if [ -e "/app/$name" ]; then echo "in the image: $name"; exit 1; fi
+            done
+            python -c "import cv2, torch, ultralytics, easyocr; assert torch.version.cuda is None"
+          '
+      - name: Without weights it stops and says how to get them
+        run: |
+          code=0
+          output=$(timeout 180 docker run --rm seatbelt-violation:local 2>&1) || code=$?
+          echo "$output"
+          test "$code" -ne 0
+          test "$code" -ne 124
+          echo "$output" | grep -F "Model not found: /app/models/seatbelt_yolov8.pt"
+          echo "$output" | grep -F "docker compose -f docker/compose.yaml run --rm download-models"
+      # The real models cannot be loaded without weights. This checks the server,
+      # HEALTHCHECK and the writable data folder with the model loading replaced.
+      - name: /health and HEALTHCHECK with stand-in models
+        run: |
+          docker run -d --name health -p 127.0.0.1:8000:8000 -v health-data:/data -e PYTHONPATH=/app \
+            --health-interval=5s seatbelt-violation:local python -c \
+            'import main, uvicorn; main.load_models = lambda: (None, None); uvicorn.run(main.app, host=main.HOST, port=8000)'
+          for attempt in $(seq 60); do
+            state=$(docker inspect -f '{{.State.Health.Status}}' health)
+            [ "$state" = healthy ] && break
+            sleep 2
+          done
+          docker logs health
+          test "$state" = healthy
+          curl --fail --silent --show-error http://127.0.0.1:8000/health
+          docker exec health test -f /data/violations.db
+          docker exec health test -d /data/output
+          docker exec health test -d /data/uploads_tmp
+          docker rm -f health
